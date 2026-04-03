@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Track Application</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header-image">
+      <img src="https://via.placeholder.com/200x100/3498db/ffffff?text=Track+Status" alt="Track Status" />
+    </div>
+    <div class="header-icon">🔍</div>
+    <h1>Track Application Status</h1>
+    <p>Enter your email and application ID to see current status.</p>
+    <form id="trackForm" class="wide-form">
+      <label>📧 Email<input id="email" required type="email" placeholder="your.email@example.com"/></label>
+      <label>🆔 Application ID<input id="id" required placeholder="Enter your application ID"/></label>
+      <button type="submit">🚀 Check Status</button>
+    </form>
+    <div id="result" class="notice hidden"></div>
+  </div>
+  <script>
+    document.getElementById('trackForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const email = document.getElementById('email').value;
+      const id = document.getElementById('id').value;
+      const r = await fetch(`/status?email=${encodeURIComponent(email)}&id=${encodeURIComponent(id)}`);
+      const json = await r.json();
+      const out = document.getElementById('result');
+      out.style.display = 'block';
+      if (r.ok) {
+        out.className = 'notice';
+        const statusClass = (json.status || '').toLowerCase().includes('approved') ? 'status-ok' : 'status-error';
+        out.innerHTML = `<strong>Status: </strong><span class="${statusClass}">${json.status}</span><br><strong>Notes:</strong> ${json.admin_notes || 'N/A'}<br><strong>Updated:</strong> ${json.updated_at}`;
+      } else {
+        out.className = 'notice status-error';
+        out.innerHTML = `${json.error || 'Failed'}`;
+      }
+    });
+  </script>
+  <p style="text-align: center; margin-top: 2rem;"><a href="/" style="display: inline-flex; align-items: center; gap: 0.5rem;">⬅️ Submit another application</a></p>
+</body>
+</html>

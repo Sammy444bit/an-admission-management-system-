@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>School Application</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header-image">
+      <img src="https://via.placeholder.com/200x100/3498db/ffffff?text=School+Logo" alt="School Logo" />
+    </div>
+    <h1>Secondary School Admission Application</h1>
+    <p>Complete the form and upload required documents to apply.</p>
+    <form method="POST" action="/apply" enctype="multipart/form-data" class="wide-form">
+      <label>Full Name<input required name="full_name"/></label>
+      <label>Email<input type="email" required name="email"/></label>
+      <label>Date of Birth<input type="date" name="dob"/></label>
+      <label>Grade Applying For<select name="grade"><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+      <label>Parent/Guardian Name<input name="parent_name"/></label>
+      <label>Contact Number<input name="contact"/></label>
+      <label>Transcript (PDF/JPG/PNG)<input required type="file" name="transcript" accept=".pdf,image/*"/></label>
+      <label>ID Document (PDF/JPG/PNG)<input required type="file" name="id_scan" accept=".pdf,image/*"/></label>
+      <div class="form-footer">
+        <button type="submit">Submit Application</button>
+        <a class="secondary" href="/track">Track your application status</a>
+      </div>
+    </form>
+    <div id="applyFeedback" class="alert alert-success" style="display:none;"></div>
+  </div>
+  <script>
+    const applyForm = document.querySelector('form[action="/apply"]');
+    const applyFeedback = document.getElementById('applyFeedback');
+
+    applyForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const formData = new FormData(applyForm);
+      applyFeedback.style.display = 'none';
+      applyFeedback.textContent = '';
+
+      try {
+        const res = await fetch('/apply', {
+          method: 'POST',
+          body: formData
+        });
+        const text = await res.text();
+        if (res.ok) {
+          applyFeedback.className = 'alert alert-success';
+          const match = text.match(/ID:\s*(\d+)/i);
+          const appId = match ? match[1] : 'submitted';
+          applyFeedback.textContent = `Application submitted successfully. Your application ID is ${appId}.`;
+          applyFeedback.style.display = 'block';
+          applyForm.reset();
+        } else {
+          applyFeedback.className = 'alert alert-error';
+          applyFeedback.textContent = 'Submission failed. Please try again or contact support.';
+          applyFeedback.style.display = 'block';
+        }
+      } catch (error) {
+        applyFeedback.className = 'alert alert-error';
+        applyFeedback.textContent = 'Network error. Please check your connection and try again.';
+        applyFeedback.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

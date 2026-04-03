@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>Admin Dashboard</title><link rel="stylesheet" href="/style.css" /></head><body><div class="wrapper"><h1>Admin Review Dashboard</h1><p>Update status and add notes.</p><div id="apps"></div><script>
+async function loadApps(){
+  const resp = await fetch('/admin/data',{headers:{'Authorization':'Basic '+btoa('admin:'+prompt('Admin password:'))}});
+  if(!resp.ok){document.body.innerHTML='<h2>Authentication failed</h2>'; return;}
+  const data = await resp.json();
+  const table = document.createElement('table');
+  table.innerHTML='<tr><th>ID</th><th>Name</th><th>Email</th><th>Grade</th><th>Status</th><th>Action</th></tr>';
+  data.forEach(app=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${app.id}</td><td>${app.full_name}</td><td>${app.email}</td><td>${app.grade}</td><td>${app.status}</td><td><button onclick="update(${app.id}, '${app.status}')">Change</button></td>`;
+    table.appendChild(tr);
+  });
+  const container=document.getElementById('apps');
+  container.innerHTML='';
+  container.appendChild(table);
+}
+
+async function update(id,current){
+  const status=prompt('Enter new status', current);
+  if(!status) return;
+  const notes=prompt('Admin notes (optional)', '');
+  const adminPass=prompt('Admin password:');
+  const r=await fetch('/admin/update',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Basic '+btoa('admin:'+adminPass)},body:JSON.stringify({id,status,admin_notes:notes})});
+  if(r.ok){alert('Updated'); loadApps();} else {alert('Update failed');}
+}
+loadApps();
+</script><p><a class="secondary" href="/">Public portal</a></p></div></body></html>
